@@ -1,12 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Send } from 'lucide-react';
 import { contactSchema, type ContactInput } from '@/lib/validations/contact';
 import { submitContactMessage } from '@/actions/contact';
+import { InternationalPhoneInput } from '@/components/ui/international-phone-input';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label, FieldError } from '@/components/ui/label';
@@ -16,10 +17,11 @@ export function ContactForm() {
   const [isPending, startTransition] = React.useTransition();
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: { website: '' } });
+  } = useForm<ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: { website: '', phone: '' } });
 
   function onSubmit(data: ContactInput) {
     startTransition(async () => {
@@ -53,15 +55,13 @@ export function ContactForm() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="phone">Telefoon (optioneel)</Label>
-          <Input
-            id="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="Telefoonnummer met landcode"
-            {...register('phone')}
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InternationalPhoneInput {...field} message={fieldState.error?.message} />
+            )}
           />
-          <FieldError message={errors.phone?.message} />
         </div>
         <div>
           <Label htmlFor="subject">onderwerp</Label>

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import {
@@ -21,6 +21,7 @@ import {
 
 import { createViewingRequest } from '@/actions/viewings';
 
+import { InternationalPhoneInput } from '@/components/ui/international-phone-input';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Label, FieldError } from '@/components/ui/label';
@@ -97,6 +98,7 @@ React.useEffect(() => {
 
   const {
     register,
+    control,
     getValues,
     trigger,
     watch,
@@ -392,17 +394,20 @@ React.useEffect(() => {
                 Telefoon
               </Label>
 
-              <Input
-                id="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="Telefoonnummer met landcode"
-                {...register('phone')}
-              />
-
-              <FieldError
-                message={errors.phone?.message}
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <InternationalPhoneInput
+                    {...field}
+                    message={fieldState.error?.message}
+                    required
+                    onChange={(number) => {
+                      field.onChange(number);
+                      if (fieldState.invalid) void trigger('phone');
+                    }}
+                  />
+                )}
               />
             </div>
           </div>

@@ -2,13 +2,14 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, ClipboardList, ShieldCheck, User } from 'lucide-react';
 import { reservationSchema, type ReservationInput } from '@/lib/validations/reservation';
 import { createReservation } from '@/actions/reservations';
+import { InternationalPhoneInput } from '@/components/ui/international-phone-input';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -35,6 +36,7 @@ export function ReservationForm({
 
   const {
     register,
+    control,
     handleSubmit,
     trigger,
     watch,
@@ -43,6 +45,7 @@ export function ReservationForm({
     resolver: zodResolver(reservationSchema),
     defaultValues: {
       propertyId,
+      phone: '',
       durationMonths: 12,
       occupantsCount: 1,
       hasPets: false,
@@ -136,15 +139,13 @@ export function ReservationForm({
               </div>
               <div>
                 <Label htmlFor="phone">Telefoon</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="Telefoonnummer met landcode"
-                  {...register('phone')}
+                <Controller
+                  name="phone"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <InternationalPhoneInput {...field} message={fieldState.error?.message} required />
+                  )}
                 />
-                <FieldError message={errors.phone?.message} />
               </div>
             </motion.div>
           )}
