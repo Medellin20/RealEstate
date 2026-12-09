@@ -1,6 +1,17 @@
 import { z } from 'zod';
 
-export const dutchPhoneSchema = z
+const invalidPhoneMessage = 'Vul een geldig telefoonnummer in. Gebruik voor een internationaal nummer uw eigen landcode.';
+
+export const phoneSchema = z
   .string()
-  .regex(/^\+31 \d{9}$/, 'Gebruik het formaat +31 gevolgd door 9 cijfers (bijv. +31 635219711).');
-export const optionalDutchPhoneSchema = dutchPhoneSchema.optional().or(z.literal(''));
+  .trim()
+  .max(40, invalidPhoneMessage)
+  .refine((value) => {
+    if (!/^\+?[\d\s().-]+$/.test(value)) return false;
+
+    const digits = value.replace(/\D/g, '');
+    const number = value.startsWith('00') ? digits.slice(2) : digits;
+    return number.length >= 6 && number.length <= 15;
+  }, invalidPhoneMessage);
+
+export const optionalPhoneSchema = z.string().trim().pipe(phoneSchema.or(z.literal(''))).optional();

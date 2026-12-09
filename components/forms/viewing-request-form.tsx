@@ -28,7 +28,6 @@ import { Button } from '@/components/ui/button';
 
 import { TIME_SLOTS } from '@/lib/utils/constants';
 import { cn } from '@/lib/utils/cn';
-import { formatDutchPhoneInput } from '@/lib/utils/phone';
 import { formatPrice } from '@/lib/utils/format';
 
 const STEPS = [
@@ -99,7 +98,6 @@ React.useEffect(() => {
   const {
     register,
     getValues,
-    setValue,
     trigger,
     watch,
     formState: { errors },
@@ -133,12 +131,6 @@ React.useEffect(() => {
      * Vérification de la date et du créneau.
      */
     if (step === 0) {
-      const formattedPhone = formatDutchPhoneInput(getValues('phone') || '');
-      setValue('phone', formattedPhone, {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
-
       const valid = await trigger([
         'requestedDate',
         'requestedTimeSlot',
@@ -405,25 +397,8 @@ React.useEffect(() => {
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                maxLength={13}
-                placeholder="+31 635219711"
-                {...register('phone', {
-                  onBlur: (event) => {
-                    const formattedPhone =
-                      formatDutchPhoneInput(
-                        event.target.value
-                      );
-
-                    setValue(
-                      'phone',
-                      formattedPhone,
-                      {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      }
-                    );
-                  },
-                })}
+                placeholder="Telefoonnummer met landcode"
+                {...register('phone')}
               />
 
               <FieldError

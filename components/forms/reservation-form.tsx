@@ -15,7 +15,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label, FieldError } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
-import { formatDutchPhoneInput } from '@/lib/utils/phone';
 
 const STEPS = ['Uw gegevens', 'Uw huurplan'] as const;
 
@@ -141,9 +140,9 @@ export function ReservationForm({
                   id="phone"
                   type="tel"
                   inputMode="tel"
-                  maxLength={13}
-                  placeholder="+31 635219711"
-                  {...register('phone', { onChange: (event) => { event.target.value = formatDutchPhoneInput(event.target.value); } })}
+                  autoComplete="tel"
+                  placeholder="Telefoonnummer met landcode"
+                  {...register('phone')}
                 />
                 <FieldError message={errors.phone?.message} />
               </div>

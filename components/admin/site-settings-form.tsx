@@ -24,6 +24,7 @@ export function SiteSettingsForm({
   bankSettings: BankSettings;
 }) {
   const [isPending, startTransition] = useAdminAction();
+  const savedWhatsAppUrl = React.useRef(settings.whatsapp_url);
   const { register, handleSubmit, formState: { errors } } = useForm<SiteSettingsInput>({
     resolver: zodResolver(siteSettingsSchema),
     defaultValues: {
@@ -38,11 +39,12 @@ export function SiteSettingsForm({
 
   function onSubmit(data: SiteSettingsInput) {
     startTransition(async () => {
-      const result = await updateSiteSettings(data);
+      const result = await updateSiteSettings(data, data.whatsappUrl !== savedWhatsAppUrl.current);
       if (!result.success) {
         toast.error(result.message);
         return;
       }
+      savedWhatsAppUrl.current = data.whatsappUrl;
       toast.success(result.message);
       if (data.showOnConfirmations === bankSettings.show_on_confirmations) return;
 

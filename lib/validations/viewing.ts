@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dutchPhoneSchema } from './phone';
+import { phoneSchema } from './phone';
 
 export const viewingRequestSchema = z.object({
   propertyId: z
@@ -43,7 +43,7 @@ export const viewingRequestSchema = z.object({
     .trim()
     .email('Ongeldig e-mailadres.'),
 
-  phone: dutchPhoneSchema,
+  phone: phoneSchema,
 });
 
 export type ViewingRequestInput = z.infer<typeof viewingRequestSchema>;

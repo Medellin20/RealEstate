@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { dutchPhoneSchema } from './phone';
+import { phoneSchema } from './phone';
 
 export const reservationSchema = z.object({
   propertyId: z.string().uuid(),
   firstName: z.string().trim().min(2, 'De voornaam moet minimaal 2 tekens bevatten.'),
   lastName: z.string().trim().min(2, 'De achternaam moet minimaal 2 tekens bevatten.'),
   email: z.string().trim().email('Ongeldig e-mailadres.'),
-  phone: dutchPhoneSchema,
+  phone: phoneSchema,
   desiredMoveInDate: z.string().min(1, 'Geef een gewenste verhuisdatum op.'),
   durationMonths: z.coerce
     .number()
