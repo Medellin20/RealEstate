@@ -15,7 +15,6 @@ import { DUTCH_TESTIMONIALS } from '@/lib/data/testimonials';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Real Estate NL — Appartementen huren in Nederland',
   description:
     'Vind uw volgende woning in Nederland. Real Estate NL maakt het zoeken, bezichtigen en reserveren van appartementen in Amsterdam, Rotterdam, Utrecht en daarbuiten eenvoudig.',
 };

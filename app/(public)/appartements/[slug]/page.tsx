@@ -1,3 +1,4 @@
+import { socialImage } from '@/lib/utils/social-image';
 import { dutchLabel } from '@/lib/utils/dutch-display';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -35,13 +36,24 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const primaryImage = property.property_images.find((i) => i.is_primary) ?? property.property_images[0];
 
+  const images = primaryImage?.url ? [{ url: primaryImage.url }] : [socialImage];
   return {
     title: `${property.title} — ${property.city}`,
     description: dutchDescription.slice(0, 155),
     openGraph: {
       title: property.title,
       description: dutchDescription.slice(0, 155),
-      images: primaryImage ? [{ url: primaryImage.url }] : undefined,
+      images,
+      url: `/appartements/${property.slug}`,
+      type: 'website',
+      locale: 'nl_NL',
+      siteName: 'NL Real Estate',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: property.title,
+      description: dutchDescription.slice(0, 155),
+      images,
     },
     alternates: {
       canonical: `/appartements/${property.slug}`,

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Open_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 import './globals.css';
-import { getSiteUrl } from '@/lib/utils/site-url';
+import { socialImage } from '@/lib/utils/social-image';
 
 const openSans = Open_Sans({
   subsets: ['latin'],
@@ -11,7 +11,8 @@ const openSans = Open_Sans({
   weight: ['300', '400', '500', '600', '700', '800'],
 });
 
-const siteUrl = getSiteUrl();
+const siteUrl = 'https://nlrealestate.agency';
+const shareTitle = 'NL Real Estate — Woningen huren in Nederland.';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -22,7 +23,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Real Estate NL — Appartementen huren in Nederland',
+    default: shareTitle,
     template: '%s | Real Estate NL',
   },
   description:
@@ -37,15 +38,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'nl_NL',
-    siteName: 'Real Estate NL',
-    title: 'Real Estate NL — Appartementen huren in Nederland',
+    siteName: 'NL Real Estate',
+    title: shareTitle,
+    images: [socialImage],
     description:
       'Zoek, bezichtig en reserveer uw volgende woning in Nederland met vertrouwen.',
     url: siteUrl,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Real Estate NL — Appartementen huren in Nederland',
+    title: shareTitle,
+    images: [socialImage],
     description: 'Vind uw volgende woning in Nederland.',
   },
   robots: {
