@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import PhoneInput, { getCountries, getCountryCallingCode, isSupportedCountry, type Country } from 'react-phone-number-input/max';
+import PhoneInput, { getCountries, getCountryCallingCode, type Country } from 'react-phone-number-input/max';
 import flags from 'react-phone-number-input/flags';
 import dutchLabels from 'react-phone-number-input/locale/nl';
 import { cn } from '@/lib/utils/cn';
@@ -42,6 +42,11 @@ function CountrySelect({ value, onChange, options }: CountrySelectProps) {
   const trigger = React.useRef<HTMLButtonElement>(null);
   const search = React.useRef<HTMLInputElement>(null);
   const panelId = React.useId();
+  function chooseCountry(country: Country) {
+    setOpen(false);
+    onChange(country);
+  }
+
   const term = normalizeSearch(query.trim());
   const matches = options.filter(({ value: country, label }) =>
     normalizeSearch(`${label} ${country} +${getCountryCallingCode(country)}`).includes(term)
@@ -64,7 +69,7 @@ function CountrySelect({ value, onChange, options }: CountrySelectProps) {
       ref={root}
       className="shrink-0"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
       onKeyDown={(event) => {
         if (!open || event.key !== 'Escape') return;
@@ -100,7 +105,7 @@ function CountrySelect({ value, onChange, options }: CountrySelectProps) {
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault();
-                if (matches.length === 1) onChange(matches[0].value);
+                if (matches.length === 1) chooseCountry(matches[0].value);
               }
               if (event.key === 'ArrowDown') {
                 event.preventDefault();
@@ -108,14 +113,14 @@ function CountrySelect({ value, onChange, options }: CountrySelectProps) {
               }
             }}
           />
-          <ul aria-label="Landen en landcodes" className="mt-1 max-h-56 overflow-y-auto overscroll-contain">
+          <ul aria-label="Landen en landcodes" className="mt-1 max-h-[min(14rem,30dvh)] overflow-y-auto overscroll-contain">
             {matches.map(({ value: country, label }) => (
               <li key={country}>
                 <button
                   type="button"
                   aria-pressed={value === country}
                   className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-left text-sm text-ink hover:bg-sand-100 focus-visible:bg-sand-100"
-                  onClick={() => onChange(country)}
+                  onClick={() => chooseCountry(country)}
                 >
                   <CountryFlag country={country} />
                   <span className="min-w-0 flex-1">{label}</span>
@@ -132,18 +137,6 @@ function CountrySelect({ value, onChange, options }: CountrySelectProps) {
   );
 }
 
-function browserCountry(): Country {
-  for (const language of navigator.languages) {
-    try {
-      const region = new Intl.Locale(language).region;
-      if (region && isSupportedCountry(region as Country)) return region as Country;
-    } catch {
-      // Ignore malformed language tags.
-    }
-  }
-  return 'NL';
-}
-
 type InternationalPhoneInputProps = {
   value?: string;
   onChange: (value: string) => void;
@@ -154,28 +147,8 @@ type InternationalPhoneInputProps = {
 
 export const InternationalPhoneInput = React.forwardRef<HTMLInputElement, InternationalPhoneInputProps>(
   ({ value, onChange, onBlur, message, required }, ref) => {
-    const [country, setCountry] = React.useState<Country>('NL');
-    const startedEditing = React.useRef(false);
-
-    React.useEffect(() => {
-      setCountry(browserCountry());
-      const controller = new AbortController();
-
-      fetch('/api/phone-country', { signal: controller.signal })
-        .then((response) => response.ok ? response.json() : null)
-        .then((result) => {
-          if (!controller.signal.aborted && !startedEditing.current &&
-              typeof result?.country === 'string' && isSupportedCountry(result.country)) {
-            setCountry(result.country);
-          }
-        })
-        .catch(() => {});
-
-      return () => controller.abort();
-    }, []);
-
     return (
-      <div onFocusCapture={() => { startedEditing.current = true; }}>
+      <div className="min-w-0">
         <PhoneInput
           // The library forwards its ref to the input at runtime.
           ref={ref as unknown as React.Ref<React.ComponentRef<typeof PhoneInput>>}
@@ -184,7 +157,7 @@ export const InternationalPhoneInput = React.forwardRef<HTMLInputElement, Intern
           value={value || undefined}
           onChange={(number) => onChange(number && !callingPrefixes.has(number) ? number : '')}
           onBlur={onBlur}
-          defaultCountry={country}
+          defaultCountry="NL"
           labels={labels}
           international
           countryCallingCodeEditable={false}
@@ -197,7 +170,7 @@ export const InternationalPhoneInput = React.forwardRef<HTMLInputElement, Intern
           aria-invalid={Boolean(message)}
           aria-describedby={message ? 'phone-error' : undefined}
           className="relative flex min-w-0"
-          numberInputProps={{ className: 'min-w-0 rounded-l-none border-l-0', error: message }}
+          numberInputProps={{ className: 'min-w-0 flex-1 rounded-l-none border-l-0', error: message }}
         />
         {message && <p id="phone-error" className="mt-1.5 text-xs font-medium text-brick-500">{message}</p>}
       </div>
