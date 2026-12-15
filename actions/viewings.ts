@@ -217,54 +217,58 @@ export async function createViewingRequest(
   /*
    * Envoi de l'e-mail administrateur.
    */
-  const emailResult =
-    await sendAdminAlert(
-      `Nouvelle demande de visite — ${reference}`,
-      {
-        Référence:
+  try {
+    const emailResult =
+      await sendAdminAlert(
+        `Nouvelle demande de visite — ${reference}`,
+        {
+          Référence:
+            reference,
+
+          ...getPropertyEmailDetails(
+            property,
+            await getAmenityLabels(property.id)
+          ),
+          'Frais de visite': formatPrice(viewingFee),
+          'Betaallink': siteSettings.payment_link,
+
+          Client:
+            `${parsed.data.firstName} ${parsed.data.lastName}`,
+
+          Email:
+            parsed.data.email,
+
+          Téléphone:
+            parsed.data.phone,
+
+          Date:
+            parsed.data.requestedDate,
+
+          Créneau:
+            parsed.data.requestedTimeSlot,
+        }
+      );
+
+    /*
+     * L'e-mail est uniquement une notification.
+     * La demande a déjà été enregistrée.
+     */
+    if (!emailResult.sent) {
+      console.error(
+        'ADMIN EMAIL FAILED:',
+        {
           reference,
-
-        ...getPropertyEmailDetails(
-          property,
-          await getAmenityLabels(property.id)
-        ),
-        'Frais de visite': formatPrice(viewingFee),
-        'Betaallink': siteSettings.payment_link,
-
-        Client:
-          `${parsed.data.firstName} ${parsed.data.lastName}`,
-
-        Email:
-          parsed.data.email,
-
-        Téléphone:
-          parsed.data.phone,
-
-        Date:
-          parsed.data.requestedDate,
-
-        Créneau:
-          parsed.data.requestedTimeSlot,
-      }
-    );
-
-  /*
-   * L'e-mail est uniquement une notification.
-   * La demande a déjà été enregistrée.
-   */
-  if (!emailResult.sent) {
-    console.error(
-      'ADMIN EMAIL FAILED:',
-      {
-        reference,
-        reason:
-          emailResult.reason,
-      }
-    );
-  } else {
-    console.log(
-      `ADMIN EMAIL SENT FOR ${reference}`
-    );
+          reason:
+            emailResult.reason,
+        }
+      );
+    } else {
+      console.log(
+        `ADMIN EMAIL SENT FOR ${reference}`
+      );
+    }
+  } catch {
+    console.error('ADMIN EMAIL ERROR:', { reference });
   }
 
   /*

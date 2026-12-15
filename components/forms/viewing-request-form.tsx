@@ -51,34 +51,8 @@ export function ViewingRequestForm({
 }) {
   const router = useRouter();
   const [step, setStep] = React.useState(0);
-const [isSending, setIsSending] = React.useState(false);
-  const [viewingReference, setViewingReference] = React.useState<string | null>(null);
-const storageKey = `viewing-flow:${propertySlug}`;
-const hasRestoredFlow = React.useRef(false);
-
-React.useEffect(() => {
-  const savedStep = sessionStorage.getItem(`${storageKey}:step`);
-  const savedReference = sessionStorage.getItem(`${storageKey}:reference`);
-
-  if (savedStep) {
-    const parsedStep = Number(savedStep);
-    if (Number.isInteger(parsedStep) && parsedStep >= 0 && parsedStep < STEPS.length) {
-      setStep(parsedStep);
-    }
-  }
-
-  if (savedReference) setViewingReference(savedReference);
-  hasRestoredFlow.current = true;
-}, [storageKey]);
-
-React.useEffect(() => {
-  if (!hasRestoredFlow.current) return;
-  sessionStorage.setItem(`${storageKey}:step`, String(step));
-
-  if (viewingReference) {
-    sessionStorage.setItem(`${storageKey}:reference`, viewingReference);
-  }
-}, [step, storageKey, viewingReference]);
+  const [isSending, setIsSending] = React.useState(false);
+  const pending = React.useRef(false);
 
   /*
    * Date minimale autorisée.
@@ -99,8 +73,9 @@ React.useEffect(() => {
   const {
     register,
     control,
-    getValues,
+    handleSubmit,
     trigger,
+    setError,
     watch,
     formState: { errors },
   } = useForm<ViewingRequestInput>({
@@ -123,70 +98,36 @@ React.useEffect(() => {
 
   const values = watch();
 
-  /**
-   * Passe à l'étape suivante.
-   */
-  async function goNext() {
-    /*
-     * Stap 0
-     * -------
-     * Vérification de la date et du créneau.
-     */
+  const submit = handleSubmit(async (input) => {
     if (step === 0) {
-      const valid = await trigger([
-        'requestedDate',
-        'requestedTimeSlot',
-        'firstName',
-        'lastName',
-        'email',
-        'phone',
-      ]);
-
-      if (!valid) {
-        return;
-      }
-
       setStep(1);
       return;
     }
+    if (pending.current) return;
+    pending.current = true;
+    setIsSending(true);
 
-    /*
-     * Stap 1
-     * -------
-     * On formate le téléphone avant de valider.
-     */
-    if (step === 1) {
-      if (isSending) return;
-
-      const valid = await trigger([
-        'requestedDate',
-        'requestedTimeSlot',
-        'firstName',
-        'lastName',
-        'email',
-        'phone',
-      ]);
-
-      if (!valid || viewingReference) {
+    try {
+      const result = await createViewingRequest(input, propertySlug);
+      if (result.success && result.data?.reference) {
+        router.replace(`${confirmationUrl}?ref=${encodeURIComponent(result.data.reference)}`);
         return;
       }
 
-      setIsSending(true);
-      try {
-        const result = await createViewingRequest({ ...getValues() }, propertySlug);
-
-        if (!result.success || !result.data) {
-          toast.error(result.message || 'De aanvraag kon niet worden verzonden.');
-          return;
+      if (result.fieldErrors) {
+        for (const [field, messages] of Object.entries(result.fieldErrors)) {
+          setError(field as keyof ViewingRequestInput, { message: messages[0] });
         }
-
-        setViewingReference(result.data.reference);
-        router.replace(`${confirmationUrl}?ref=${encodeURIComponent(result.data.reference)}`);
-      } finally {
-        setIsSending(false);
+        setStep(0);
       }
+      toast.error(result.message || 'De aanvraag kon niet worden verzonden.');
+    } catch {
+      toast.error('De verzending kon niet worden bevestigd. Controleer uw dossier voordat u het opnieuw probeert.');
     }
-  }
+
+    pending.current = false;
+    setIsSending(false);
+  }, () => setStep(0));
 
   /**
    * Retour à l'étape précédente.
@@ -246,11 +187,7 @@ React.useEffect(() => {
           FORMULAIRE
           ================================= */}
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-        }}
-      >
+      <form onSubmit={submit} noValidate>
         {/* =================================
             ÉTAPE 1 : DATE ET CRÉNEAU
             ================================= */}
@@ -498,6 +435,7 @@ React.useEffect(() => {
           <Button
             type="button"
             variant="outline"
+            disabled={isSending}
             onClick={goBack}
             className={cn(
               'w-full sm:w-auto',
@@ -513,10 +451,7 @@ React.useEffect(() => {
           {/* CONTINUER */}
 
           <Button
-            type="button"
-            onClick={() => {
-              void goNext();
-            }}
+            type="submit"
             isLoading={isSending}
             disabled={isSending}
             className="w-full sm:w-auto"

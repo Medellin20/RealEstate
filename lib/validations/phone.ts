@@ -1,4 +1,4 @@
-import { isValidPhoneNumber } from 'react-phone-number-input/max';
+import { isValidPhoneNumber } from 'libphonenumber-js/max';
 import { z } from 'zod';
 
 const invalidPhoneMessage = 'Vul een geldig telefoonnummer in. Gebruik voor een internationaal nummer uw eigen landcode.';
